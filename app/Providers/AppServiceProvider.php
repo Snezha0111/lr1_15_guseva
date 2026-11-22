@@ -7,6 +7,8 @@ use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Auth\Access\Response;
 use App\Models\User;
+use App\Models\Article;
+use App\Policies\ArticleControllerPolicy;
 
 
 class AppServiceProvider extends ServiceProvider
@@ -32,5 +34,8 @@ class AppServiceProvider extends ServiceProvider
             }
             return Response::deny('Вы не являетесь модератором');
         });
+
+        Gate::policy(Article::class, ArticleControllerPolicy::class);
+
     }
 }

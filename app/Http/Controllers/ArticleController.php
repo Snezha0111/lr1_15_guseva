@@ -22,7 +22,7 @@ class ArticleController extends Controller
      */
     public function create()
     {
-        Gate::authorize('create', [self::class]);
+        Gate::authorize('create', Article::class);        
         return view('article/create');
     }
 
@@ -31,6 +31,7 @@ class ArticleController extends Controller
      */
     public function store(Request $request)
     {
+        Gate::authorize('create', Article::class);
         $request->validate([
             'datePublic'=> 'required',
             'title'=>'required',
@@ -58,7 +59,7 @@ class ArticleController extends Controller
      */
     public function edit(Article $article)
     {
-        Gate::authorize('update', [Article::class]);
+        Gate::authorize('update', $article);
         return view('article/edit', ['article'=>$article]);
     }
 
@@ -67,6 +68,7 @@ class ArticleController extends Controller
      */
     public function update(Request $request, Article $article)
     {
+        Gate::authorize('update', $article);
         $request->validate([
             'datePublic'=> 'required',
             'title'=>'required',
@@ -86,7 +88,7 @@ class ArticleController extends Controller
      */
     public function destroy(Article $article)
     {
-        Gate::authorize('delete', [Article::class]);
+        Gate::authorize('delete', $article);
         $article->delete();
         return redirect()->route('article.index');
     }
