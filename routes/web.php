@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\MainController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ArticleController;
+use App\Http\Controllers\CommentController;
 
 Route::resource('article', ArticleController::class)->middleware('auth:sanctum');
 
@@ -24,6 +25,10 @@ Route::get('/', [MainController::class, 'index']);
 Route::get('/gallery/{full_image}', [MainController::class, 'show']);
 // Route::get('/article/show', [ArticleController::class, 'index']);
 
+
+// комментарии
+Route::post('/articles/{article}/comments', [CommentController::class, 'store'])->name('comments.store');
+Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])->middleware('auth')->name('comments.destroy');
 
 Route::get('/about', function () {
     return view('main/about');

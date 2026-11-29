@@ -13,4 +13,39 @@
     </form>
   </div>
 </div>
+<hr>
+<h3>Комментарии</h3>
+@forelse($article->comments as $comment)
+    <div class="card mb-2">
+        <div class="card-body">
+            <p class="mb-1">{{ $comment->body }}</p>
+            <small class="text-muted">
+                Пользователь: {{ $comment->user->name ?? 'Аноним' }}
+            </small>
+            @if(auth()->check() && auth()->user()->role?->role === 'moderator')
+                <form action="{{ route('comments.destroy', $comment) }}" method="POST" class="d-inline">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="btn btn-sm btn-danger">Удалить</button>
+                </form>
+            @endif
+        </div>
+    </div>
+@empty
+    <p>Пока нет комментариев. Будьте первым!</p>
+@endforelse
+
+{{-- Форма добавления комментария --}}
+@auth
+    <form action="{{ route('comments.store', $article) }}" method="POST" class="mt-3">
+        @csrf
+        <div class="form-group">
+            <textarea name="body" class="form-control" rows="3" placeholder="Напишите комментарий..." required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary mt-2">Отправить</button>
+    </form>
+@else
+    <p><a href="{{ route('login') }}">Войдите</a>, чтобы оставить комментарий.</p>
+@endauth
+
 @endsection
