@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\ArticleMail;
+use App\Jobs\VeryLongJob;
 
 class ArticleController extends Controller
 {
@@ -47,7 +48,8 @@ class ArticleController extends Controller
         $result = $article->save();
         if($result){
             // Mail::send(new ArticleMail($article));
-            Mail::to('gsnezhik87@mail.ru')->send(new ArticleMail($article));
+            // Mail::to('gsnezhik87@mail.ru')->send(new ArticleMail($article));
+            VeryLongJob::dispatch($article);
         }
         return redirect(route('article.index'));
     }
