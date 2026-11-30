@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Comment;
 use App\Models\Article;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class CommentController extends Controller
 {
@@ -55,7 +56,8 @@ class CommentController extends Controller
      */
     public function edit(Comment $comment)
     {
-        //
+        Gate::authorize('manage-comment', $comment);
+        return view('comments.edit', compact('comment'));
     }
 
     /**
@@ -63,7 +65,18 @@ class CommentController extends Controller
      */
     public function update(Request $request, Comment $comment)
     {
-        //
+        Gate::authorize('manage-comment', $comment);
+
+        $request->validate([
+            'body' => 'required|string|max:1000',
+        ]);
+
+        $comment->update([
+            'body' => $request->body,
+        ]);
+
+        return redirect()->route('article.show', $comment->article_id)
+                         ->with('success', 'Комментарий обновлен!');
     }
 
     /**
@@ -72,11 +85,10 @@ class CommentController extends Controller
 
     public function destroy(Comment $comment)
     {
-        // удаляет только модератор
-        if (auth()->user()->role?->role !== 'moderator') {
-            abort(403, 'У вас нет прав на удаление комментария.');
-        }
-
+        // if (auth()->user()->role?->role !== 'moderator') {
+        //     abort(403, 'У вас нет прав на удаление комментария.');
+        // }
+        Gate::authorize('manage-comment', $comment);
         $comment->delete();
         return back()->with('success', 'Комментарий удален!');
     }

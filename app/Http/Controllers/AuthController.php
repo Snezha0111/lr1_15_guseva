@@ -63,6 +63,13 @@ class AuthController extends Controller
         }
 
         $user = User::where('email', request('email'))->first();
+
+        if (!$user) {
+            return back()->withErrors([
+                'email' => 'Пользователь с таким email не найден.'
+            ]);
+        }
+
         $token = $user -> createToken('myAppToken');
         $response = [
             'user' => $user,

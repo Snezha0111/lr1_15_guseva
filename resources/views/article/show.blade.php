@@ -20,22 +20,26 @@
         <div class="card-body">
             <p class="mb-1">{{ $comment->body }}</p>
             <small class="text-muted">
-                Пользователь: {{ $comment->user->name ?? 'Аноним' }}
+                Автор: {{ $comment->user->name ?? 'Аноним' }}
             </small>
-            @if(auth()->check() && auth()->user()->role?->role === 'moderator')
-                <form action="{{ route('comments.destroy', $comment) }}" method="POST" class="d-inline">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" class="btn btn-sm btn-danger">Удалить</button>
-                </form>
-            @endif
+
+            @can('manage-comment', $comment)
+                <div class="mt-2">
+                    <a href="{{ route('comments.edit', $comment) }}" class="btn btn-sm btn-warning">Редактировать</a>
+
+                    <form action="{{ route('comments.destroy', $comment) }}" method="POST" class="d-inline">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Удалить комментарий?')">Удалить</button>
+                    </form>
+                </div>
+            @endcan
         </div>
     </div>
 @empty
     <p>Пока нет комментариев. Будьте первым!</p>
 @endforelse
 
-{{-- Форма добавления комментария --}}
 @auth
     <form action="{{ route('comments.store', $article) }}" method="POST" class="mt-3">
         @csrf
