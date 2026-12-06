@@ -12,15 +12,26 @@ use App\Events\NewArticleEvent;
 use App\Models\User; 
 use Illuminate\Support\Facades\Notification;
 use App\Notifications\NewArticleNotification;
+use Illuminate\Support\Facades\Cache;
 
 class ArticleController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $articles = Article::latest()->paginate(5);
+        $page = $request->input('page', 1); 
+        
+        // уникальный ключ
+        $cacheKey = 'articles_page_' . $page; 
+
+        // remember: сохраняем на 60 минут (3600 секунд)
+        $articles = Cache::remember($cacheKey, 3600, function () {
+            return Article::latest()->paginate(7);
+        });
+
+        // $articles = Article::latest()->paginate(5);
         return view('article/index', ['articles'=>$articles]);
         // return response()->json($articles, 201);
     }
@@ -61,6 +72,9 @@ class ArticleController extends Controller
             
             $readers = User::where('id', '!=', auth()->id())->get();
             Notification::send($readers, new NewArticleNotification($article));
+            for ($i = 1; $i <= 10; $i++) {
+                Cache::forget('articles_page_' . $i);
+            }
         }
         return redirect(route('article.index'));
         // return response()->json($result, 201);
@@ -71,13 +85,23 @@ class ArticleController extends Controller
      */
     public function show(Request $request, Article $article)
     {
-        // Логика отметки уведомления (для веба)
+        // логика отметки уведомления
         if (auth()->check()) {
             $notification = auth()->user()->unreadNotifications()
             ->where('data->article_id', $article->id)
             ->first();
             if ($notification) $notification->markAsRead();
-            }
+        }
+        
+        $cacheKey = 'article_' . $article->id;
+
+        // кэшируем навсегда
+        $articleWithComments = Cache::rememberForever($cacheKey, function () use ($article) {
+            return $article->load(['comments' => function ($query) {
+                $query->where('is_approved', true)->with('user');
+            }]);
+        });
+
         return view('article/show', ['article'=>$article]);
             
         // if ($request->wantsJson()) {
@@ -120,6 +144,7 @@ class ArticleController extends Controller
         $article->desc = $request->desc;
         // $result = 
         $article->save();
+        Cache::flush();
         return redirect(route('article.show', ['article'=>$article->id]));
         // return response()->json($result, 201);
     }
@@ -132,6 +157,7 @@ class ArticleController extends Controller
         Gate::authorize('delete', $article);
 
         $article->delete();
+        Cache::flush();
         return redirect()->route('article.index');
 
         // return response()->json($article->delete(), 201);
