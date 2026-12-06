@@ -14,11 +14,11 @@ class CommentController extends Controller
      */
     public function index()
     {
-        // $comments = Comment::latest()->get();
-        // return view('comments.index', compact('comments'));
+        $comments = Comment::latest()->get();
+        return view('comments.index', compact('comments'));
 
-        $comments = $article->comments()->with('user:id,name')->latest()->get();
-        return response()->json($comments, 200);
+        // $comments = $article->comments()->with('user:id,name')->latest()->get();
+        // return response()->json($comments, 200);
     }
 
     /**
@@ -43,14 +43,14 @@ class CommentController extends Controller
             'user_id' => auth()->id(),
         ]);
 
-        // return back()->with('success', 'Комментарий добавлен!');
+        return back()->with('success', 'Комментарий добавлен!');
         
-        $comment->load('user:id,name');
+        // $comment->load('user:id,name');
 
-        return response()->json([
-            'message' => 'Комментарий добавлен',
-            'comment' => $comment
-        ], 201); 
+        // return response()->json([
+        //     'message' => 'Комментарий добавлен',
+        //     'comment' => $comment
+        // ], 201); 
     }
 
     /**
@@ -85,13 +85,13 @@ class CommentController extends Controller
             'body' => $request->body,
         ]);
 
-        // return redirect()->route('article.show', $comment->article_id)
-        //                  ->with('success', 'Комментарий обновлен!');
+        return redirect()->route('article.show', $comment->article_id)
+                         ->with('success', 'Комментарий обновлен!');
     
-        return response()->json([
-            'message' => 'Комментарий обновлен',
-            'comment' => $comment
-        ], 200);
+        // return response()->json([
+        //     'message' => 'Комментарий обновлен',
+        //     'comment' => $comment
+        // ], 200);
     }
 
     /**
@@ -105,9 +105,9 @@ class CommentController extends Controller
         // }
         Gate::authorize('manage-comment', $comment);
         $comment->delete();
-        // return back()->with('success', 'Комментарий удален!');
-        return response()->json([
-            'message' => 'Комментарий удален'
-        ], 200);
+        return back()->with('success', 'Комментарий удален!');
+        // return response()->json([
+        //     'message' => 'Комментарий удален'
+        // ], 200);
     }
 }

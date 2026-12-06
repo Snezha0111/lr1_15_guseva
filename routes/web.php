@@ -7,7 +7,7 @@ use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\CommentController;
 
 Route::resource('article', ArticleController::class)->middleware('auth:sanctum');
-
+Route::get('/articles/{article}', [ArticleController::class, 'show'])->name('article.webShow')->middleware('auth');
 // Route::group(['prefix' => '/article', 'middleware' => 'auth'], function(){
 //     Route::get('', [ArticleController::class, 'index']);
 //     Route::get('/create', [ArticleController::class, 'create']);
