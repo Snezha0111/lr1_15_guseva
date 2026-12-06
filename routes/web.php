@@ -33,10 +33,6 @@ Route::middleware('auth')->group(function () {
     Route::put('/comments/{comment}', [CommentController::class, 'update'])->name('comments.update');
     Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
 });
-// Уведомления
-Route::get('/check-notifications', function () {
-    return view('layout'); // или любой ваш layout с <div id="app">
-});
 
 Route::get('/about', function () {
     return view('main/about');

@@ -18,8 +18,8 @@ class ArticleController extends Controller
     public function index()
     {
         $articles = Article::latest()->paginate(5);
-        // return view('article/index', ['articles'=>$articles]);
-        return response()->json($articles, 201);
+        return view('article/index', ['articles'=>$articles]);
+        // return response()->json($articles, 201);
     }
 
     /**
@@ -27,9 +27,8 @@ class ArticleController extends Controller
      */
     public function create()
     {
-        // Gate::authorize('create', Article::class);        
-        
-        // return view('article/create');
+        Gate::authorize('create', Article::class);        
+        return view('article/create');
     }
 
     /**
@@ -37,7 +36,7 @@ class ArticleController extends Controller
      */
     public function store(Request $request)
     {
-        // Gate::authorize('create', Article::class);
+        Gate::authorize('create', Article::class);
         
         $request->validate([
             'datePublic'=> 'required',
@@ -57,8 +56,8 @@ class ArticleController extends Controller
             VeryLongJob::dispatch($article);
             event(new NewArticleEvent($article)); 
         }
-        // return redirect(route('article.index'));
-        return response()->json($result, 201);
+        return redirect(route('article.index'));
+        // return response()->json($result, 201);
     }
 
     /**
@@ -66,8 +65,8 @@ class ArticleController extends Controller
      */
     public function show(Article $article)
     {
-        // return view('article/show', ['article'=>$article]);
-        return response()->json($article, 201);
+        return view('article/show', ['article'=>$article]);
+        // return response()->json($article, 201);
     }
 
     /**
@@ -75,10 +74,10 @@ class ArticleController extends Controller
      */
     public function edit(Article $article)
     {
-        // Gate::authorize('update', $article);
+        Gate::authorize('update', $article);
         
-        // return view('article/edit', ['article'=>$article]);
-        return response()->json($article, 201);
+        return view('article/edit', ['article'=>$article]);
+        // return response()->json($article, 201);
     }
 
     /**
@@ -86,7 +85,7 @@ class ArticleController extends Controller
      */
     public function update(Request $request, Article $article)
     {
-        // Gate::authorize('update', $article);
+        Gate::authorize('update', $article);
         
         $request->validate([
             'datePublic'=> 'required',
@@ -98,9 +97,10 @@ class ArticleController extends Controller
         $article->title = $request->title;
         $article->shortDesc = $request->shortDesc;
         $article->desc = $request->desc;
-        $result = $article->save();
-        // return redirect(route('article.show', ['article'=>$article->id]));
-        return response()->json($result, 201);
+        // $result = 
+        $article->save();
+        return redirect(route('article.show', ['article'=>$article->id]));
+        // return response()->json($result, 201);
     }
 
     /**
@@ -108,11 +108,11 @@ class ArticleController extends Controller
      */
     public function destroy(Article $article)
     {
-        // Gate::authorize('delete', $article);
+        Gate::authorize('delete', $article);
 
-        // $article->delete();
-        // return redirect()->route('article.index');
+        $article->delete();
+        return redirect()->route('article.index');
 
-        return response()->json($article->delete(), 201);
+        // return response()->json($article->delete(), 201);
     }
 }
