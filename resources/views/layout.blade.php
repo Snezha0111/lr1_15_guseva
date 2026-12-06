@@ -7,6 +7,7 @@
 
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
     <link rel="stylesheet" href="{{asset('css/main.css')}}">
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body>
     <div class="wrapper">
@@ -58,6 +59,7 @@
             </div>
         </main>
     </div>
+    <div id="app"></div>
     <footer>
         <div class="fio">
             <p>Гусева Снежана Евгеньевна, гр 251-3210</p>

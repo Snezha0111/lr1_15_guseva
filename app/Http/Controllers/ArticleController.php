@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\ArticleMail;
 use App\Jobs\VeryLongJob;
+use App\Events\NewArticleEvent;
 
 class ArticleController extends Controller
 {
@@ -54,6 +55,7 @@ class ArticleController extends Controller
             // Mail::send(new ArticleMail($article));
             // Mail::to('gsnezhik87@mail.ru')->send(new ArticleMail($article));
             VeryLongJob::dispatch($article);
+            event(new NewArticleEvent($article)); 
         }
         // return redirect(route('article.index'));
         return response()->json($result, 201);
