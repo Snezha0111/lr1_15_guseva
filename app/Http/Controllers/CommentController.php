@@ -21,6 +21,36 @@ class CommentController extends Controller
         // return response()->json($comments, 200);
     }
 
+    public function moderationIndex()
+    {
+        if (auth()->user()->role_id != 1) {
+            abort(403, 'Доступ запрещен.');
+        }
+
+        $comments = Comment::where('is_approved', false)->with(['user', 'article'])->latest()->get();
+
+        return view('comments.moderation', compact('comments'));
+    }
+
+    // Принять комментарий
+    public function approve(Comment $comment)
+    {
+        if (auth()->user()->role_id != 1) abort(403);
+
+        $comment->update(['is_approved' => true]);
+
+        return back()->with('success', 'Комментарий одобрен.');
+    }
+
+    // Отклонить комментарий (удалить его)
+    public function reject(Comment $comment)
+    {
+        if (auth()->user()->role_id != 1) abort(403);
+
+        $comment->delete();
+
+        return back()->with('success', 'Комментарий отклонен и удален.');
+    }
     /**
      * Show the form for creating a new resource.
      */
@@ -41,9 +71,10 @@ class CommentController extends Controller
         $comment = $article->comments()->create([
             'body' => $request->body,
             'user_id' => auth()->id(),
+            'is_approved' => false, 
         ]);
 
-        return back()->with('success', 'Комментарий добавлен!');
+        return back()->with('success', 'Комментарий отправлен на модерацию!');
         
         // $comment->load('user:id,name');
 

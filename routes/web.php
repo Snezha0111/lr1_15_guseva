@@ -32,10 +32,13 @@ Route::middleware('auth')->group(function () {
     Route::get('/comments/{comment}/edit', [CommentController::class, 'edit'])->name('comments.edit');
     Route::put('/comments/{comment}', [CommentController::class, 'update'])->name('comments.update');
     Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
-});
-// Уведомления
-Route::get('/check-notifications', function () {
-    return view('layout'); // или любой ваш layout с <div id="app">
+
+    // панель модератора
+    Route::get('/moderation', [CommentController::class, 'moderationIndex'])->name('comments.moderation');
+    
+    // принять/отклонить
+    Route::post('/moderation/{comment}/approve', [CommentController::class, 'approve'])->name('comments.approve');
+    Route::delete('/moderation/{comment}/reject', [CommentController::class, 'reject'])->name('comments.reject');
 });
 
 Route::get('/about', function () {

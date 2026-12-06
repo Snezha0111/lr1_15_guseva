@@ -65,7 +65,11 @@
                                 @endforelse
                             </div>
                         </li>
-
+                        @can('article')
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ route('comments.moderation') }}">Модерация</a>
+                        </li>
+                        @endcan
                         <li class="nav-item">
                             <a class="nav-link" href="/auth/logout">Выйти</a>
                         </li>

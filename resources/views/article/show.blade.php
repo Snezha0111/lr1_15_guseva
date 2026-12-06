@@ -14,8 +14,19 @@
   </div>
 </div>
 <hr>
+    @if(session('success'))
+        <div class="alert alert-success mt-3">
+            {{ session('success') }}
+        </div>
+    @endif
+
+    @if(session('error'))
+        <div class="alert alert-danger mt-3">
+            {{ session('error') }}
+        </div>
+    @endif
 <h3>Комментарии</h3>
-@forelse($article->comments as $comment)
+@forelse($article->comments()->where('is_approved', true)->get() as $comment)
     <div class="card mb-2">
         <div class="card-body">
             <p class="mb-1">{{ $comment->body }}</p>
@@ -37,7 +48,7 @@
         </div>
     </div>
 @empty
-    <p>Пока нет комментариев. Будьте первым!</p>
+    <p>Пока нет одобренных комментариев. Будьте первым оставивишим его!</p>
 @endforelse
 
 @auth

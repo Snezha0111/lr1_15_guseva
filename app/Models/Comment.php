@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 
 
-#[Fillable(['body', 'user_id', 'article_id'])]
+#[Fillable(['body', 'user_id', 'article_id', 'is_approved'])]
 class Comment extends Model
 {
     /** @use HasFactory<\Database\Factories\CommentFactory> */
