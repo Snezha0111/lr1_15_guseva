@@ -21,17 +21,17 @@ class ArticleController extends Controller
      */
     public function index(Request $request)
     {
-        $page = $request->input('page', 1); 
+        // $page = $request->input('page', 1); 
         
         // уникальный ключ
-        $cacheKey = 'articles_page_' . $page; 
+        // $cacheKey = 'articles_page_' . $page; 
 
         // remember: сохраняем на 60 минут (3600 секунд)
-        $articles = Cache::remember($cacheKey, 3600, function () {
-            return Article::latest()->paginate(7);
-        });
+        // $articles = Cache::remember($cacheKey, 3600, function () {
+        //     return Article::latest()->paginate(7);
+        // });
 
-        // $articles = Article::latest()->paginate(5);
+        $articles = Article::latest()->paginate(5);
         return view('article/index', ['articles'=>$articles]);
         // return response()->json($articles, 201);
     }
