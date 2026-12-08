@@ -2,29 +2,28 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\AuthController;
-use App\Http\Controllers\ArticleController;
-use App\Http\Controllers\CommentController;
+use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\ArticleController;
+use App\Http\Controllers\Api\CommentController;
 
 
 // Route::get('/user', function (Request $request) {
 //     return $request->user();
 // })->middleware('auth:sanctum');
 
-// Route::resource('article', ArticleController::class)->middleware('auth:sanctum');
-// Route::get('/article/{article}', [ArticleController::class, 'show']);
+Route::resource('article', ArticleController::class)->middleware('auth:sanctum');
 
-// // Auth
-// Route::get('/auth/create', [AuthController::class, 'create']);
-// Route::post('/auth/signUp', [AuthController::class, 'signUp']);
-// Route::get('/auth/login', [AuthController::class, 'login'])->name('login');
-// Route::post('/auth/signIn', [AuthController::class, 'customLogin']);
-// Route::get('/auth/logout', [AuthController::class, 'logout']);
+// Auth
+Route::get('/auth/create', [AuthController::class, 'create']);
+Route::post('/auth/signUp', [AuthController::class, 'signUp']);
+Route::get('/auth/login', [AuthController::class, 'login'])->name('login');
+Route::post('/auth/signIn', [AuthController::class, 'customLogin']);
+Route::get('/auth/logout', [AuthController::class, 'logout']);
 
-// // Комментарии
-// Route::middleware('auth:sanctum')->group(function () {
-//     Route::get('/articles/{article}/comments', [CommentController::class, 'index']);
-//     Route::post('/articles/{article}/comments', [CommentController::class, 'store']);
-//     Route::put('/comments/{comment}', [CommentController::class, 'update']);
-//     Route::delete('/comments/{comment}', [CommentController::class, 'destroy']);
-// });
+// Комментарии
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/articles/{article}/comments', [CommentController::class, 'index']);
+    Route::post('/articles/{article}/comments', [CommentController::class, 'store']);
+    Route::put('/comments/{comment}', [CommentController::class, 'update']);
+    Route::delete('/comments/{comment}', [CommentController::class, 'destroy']);
+});
